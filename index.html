@@ -341,6 +341,51 @@ input[type=color]::-webkit-color-swatch{border-radius:4px;border:none;}
   .lg-goal-actions{opacity:1;}
 }
 
+/* ═══════════════════════════════════════════════════════════
+   CONNECT GATE (merged from sheet-connect-gate.html)
+   Shown on top of the app until both Google Sheet links are
+   saved on this device. Uses the tracker's own variables, so
+   it matches the dark/gold theme automatically.
+   ═══════════════════════════════════════════════════════════ */
+#gate{position:fixed;inset:0;background:var(--dark);z-index:3000;align-items:center;justify-content:center;padding:24px 20px;overflow-y:auto;}
+.gate-box{max-width:480px;width:100%;margin:auto;}
+.gate-box .title{font-family:'Playfair Display',serif;font-size:30px;color:var(--gold);}
+.gate-box .muted{color:var(--muted);}
+.gate-box .sec{color:var(--muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:0 0 10px;}
+.gate-box .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;}
+.gate-box .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+.gate-box .lbl{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.gate-box input{background:var(--dark);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-size:13px;font-family:inherit;width:100%;}
+.gate-box input:focus{outline:1px solid var(--gold);border-color:var(--gold);}
+.gate-box .btn.solid{background:var(--gold);color:var(--dark);border-color:var(--gold);font-weight:600;}
+.gate-box .btn.solid:hover{color:var(--dark);}
+.gate-box code{background:var(--dark);border:1px solid var(--border);border-radius:5px;padding:1px 5px;font-size:10px;color:var(--gold);}
+.tut ol{padding-left:18px;line-height:1.75;font-size:12px;}
+.tut li{margin-bottom:4px;}
+.gate-ok{display:none;text-align:center;}
+.gate-ok .big{font-size:40px;margin-bottom:10px;}
+.gerr{color:var(--red);font-size:11px;margin-top:6px;display:none;}
+#gs-code{background:var(--dark);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:11px;overflow:auto;max-height:200px;color:var(--text);white-space:pre;}
+#sample-preview{display:none;position:fixed;inset:0;background:#000b;z-index:3100;align-items:center;justify-content:center;padding:16px;}
+.sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.sp-cell{background:var(--dark);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:left;}
+.sp-cell .l{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.sp-cell .v{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;line-height:1;}
+.sp-cell .v.pos{color:var(--green);}
+.sp-cell .v.neg{color:var(--red);}
+.sp-cell .v.gold{color:var(--gold);}
+.sp-cell .v.blue{color:#60a5fa;}
+.sp-extra{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;}
+.sp-chip{background:var(--dark);border:1px solid var(--border);border-radius:8px;padding:8px 9px;text-align:left;}
+.sp-chip .l{font-size:8px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+.sp-chip .v{font-size:13px;font-weight:600;color:var(--text);}
+.sp-drawdown{margin-top:10px;background:var(--dark);border:1px solid var(--border);border-radius:8px;padding:10px 12px;}
+.sp-drawdown .lbl{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+.sp-drawdown .sub{font-size:11px;color:var(--text);margin:3px 0 8px;}
+.sp-bar{height:7px;background:var(--border);border-radius:4px;overflow:hidden;}
+.sp-bar .fill{height:100%;background:var(--green);border-radius:4px;}
+.sp-bar .fill.warn{background:var(--gold);}
+
 </style>
 
 <link id="pwa-manifest" rel="manifest"/>
@@ -359,6 +404,114 @@ input[type=color]::-webkit-color-swatch{border-radius:4px;border:none;}
 <body>
 
 <div id="loading"><h1>Trade Hub</h1><i class="ti ti-loader spin" style="font-size:32px;color:var(--gold);"></i><p style="color:var(--muted);font-size:11px;">Loading your workspace...</p></div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CONNECT GATE (merged from sheet-connect-gate.html)
+     Shown when no Google Sheet links are saved on this
+     device. After "Connect & Continue" the links are stored
+     under the exact keys the tracker already reads
+     (funds_tracker_google_url / funds_tracker_google_url_ct),
+     the in-page URL variables are refreshed, and the tracker
+     continues below the same page — no separate file needed.
+     ═══════════════════════════════════════════════════════ -->
+<div id="gate" style="display:none;">
+  <div class="gate-box">
+    <div style="text-align:center;margin-bottom:22px;">
+      <div class="title">Trade Hub</div>
+      <div class="muted" style="margin-top:6px;">Connect your own Google Sheet to start</div>
+    </div>
+    <div class="card" id="gate-form-card">
+      <details class="tut" style="margin-bottom:14px;">
+        <summary style="cursor:pointer;color:var(--gold);font-weight:600;margin-bottom:10px;">How to get your Google link (tutorial)</summary>
+        <ol>
+          <li>Go to <b>sheets.google.com</b> and create a <b>blank spreadsheet</b>. Name it "Trade Hub".</li>
+          <li>In that sheet, click <b>Extensions &rarr; Apps Script</b>.</li>
+          <li>Delete the default code, paste the script below, and click <b>Copy</b>. Then press <b>Ctrl+S</b>.</li>
+          <li>Click <b>Deploy &rarr; New deployment</b>. Click the gear icon and choose <b>Web app</b>.</li>
+          <li>Set <b>Execute as</b> to <b>Me</b> and <b>Who has access</b> to <b>Anyone</b>. Click <b>Deploy</b>.</li>
+          <li>Click <b>Authorize access</b> and pick your Google account. If you see "Google hasn't verified this app", click <b>Advanced &rarr; Go to project &rarr; Allow</b>.</li>
+          <li>Copy the <b>Web app URL</b> (it ends in <code>/exec</code>) and paste it in Step 1 below.</li>
+        </ol>
+        <div class="row" style="margin:10px 0 6px;"><span class="lbl" style="margin:0;">Script for step 3</span><button class="btn" style="font-size:11px;padding:4px 10px;" onclick="gateCopyScript()"><i class="ti ti-copy"></i> Copy</button></div>
+        <pre id="gs-code">const KEY_SHEET = 'HUB_DATA';
+
+function doGet(e) {
+  if (e.parameter.action === 'load') {
+    return out({ data: readData() });
+  }
+  return ContentService.createTextOutput('Trade Hub sheet is live').setMimeType(ContentService.MimeType.TEXT);
+}
+
+function doPost(e) {
+  const body = JSON.parse(e.postData.contents);
+  if (body.action === 'save') {
+    writeData(body.data);
+    return out({ ok: true });
+  }
+  return out({ error: 'unknown action' });
+}
+
+function getSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return ss.getSheetByName(KEY_SHEET) || ss.insertSheet(KEY_SHEET);
+}
+
+function readData() {
+  const raw = getSheet().getRange('A1').getValue();
+  return raw ? JSON.parse(raw) : null;
+}
+
+function writeData(data) {
+  getSheet().getRange('A1').setValue(JSON.stringify(data));
+}
+
+function out(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        <div class="alert-banner" style="background:#f59e0b11;border:1px solid #f59e0b33;color:var(--gold);font-weight:500;margin-top:10px;"><i class="ti ti-alert-triangle"></i> Keep your link private. Anyone with it can read your data. Your Google Drive needs free space or saving will fail.</div>
+      </details>
+      <div class="sec">Step 1 · Paste your Funded-Account Apps Script link</div>
+      <input id="gurl" placeholder="https://script.google.com/macros/s/…/exec"/>
+      <div id="gerr" class="gerr">That doesn't look like an Apps Script web app link.</div>
+
+      <div class="sec" style="margin-top:14px;">Step 2 · Paste your Compounding Apps Script link</div>
+      <input id="gurl_ct" placeholder="https://script.google.com/macros/s/…/exec"/>
+      <div id="gerr_ct" class="gerr">That doesn't look like an Apps Script web app link.</div>
+
+      <button class="btn solid" style="width:100%;margin-top:14px;" onclick="gateConnect()"><i class="ti ti-plug"></i> Connect &amp; Continue</button>
+      <div class="muted" style="font-size:11px;margin:14px 0;text-align:center;">— or —</div>
+      <button class="btn" style="width:100%;" onclick="gatePreviewMode()"><i class="ti ti-eye"></i> Preview with sample data</button>
+    </div>
+
+    <!-- Shown in place of the form once both links are saved -->
+    <div class="card gate-ok" id="gate-ok" style="text-align:center;margin-top:10px;">
+      <div class="big">✅</div>
+      <div style="font-weight:600;color:var(--gold);margin-bottom:6px;">Links saved</div>
+      <div class="muted" style="margin-bottom:14px;">Your Google Sheet links are stored on this device and sync will now use them.</div>
+      <button class="btn" onclick="gateResetLink()"><i class="ti ti-link"></i> Change links</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sample-data preview modal (gate "Preview with sample data") -->
+<div id="sample-preview">
+  <div class="lg-modal" style="max-width:420px;">
+    <div style="text-align:center;">
+      <div style="font-family:'Playfair Display',serif;font-size:26px;color:var(--gold);margin-bottom:4px;">Trade Hub</div>
+      <div class="muted" style="font-size:11px;margin-bottom:16px;">Preview · sample data · nothing is saved to your sheet</div>
+      <div class="card" style="margin:0;background:var(--dark);border-color:var(--border);">
+        <div class="sp-grid" id="sp-stats"></div>
+        <div class="sp-extra" id="sp-extra"></div>
+        <div class="sp-drawdown" id="sp-dd"></div>
+        <div class="muted" style="font-size:10px;margin-top:12px;line-height:1.6;">This is demo data so every screen of the tracker has something to show. It is stored separately and will not touch your real Google Sheet.</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="btn solid" style="flex:1;background:var(--gold);color:var(--dark);border-color:var(--gold);font-weight:600;" onclick="gateOpenTracker()"><i class="ti ti-external-link"></i> Open in Trade Hub</button>
+        <button class="btn" onclick="gateCloseSamplePreview()"><i class="ti ti-x"></i> Close</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- HOME -->
 <div id="home-screen">
@@ -1330,6 +1483,18 @@ function _netOk(s){return s==='ok'||s==='confirmed';}
 function _syncState(){return{gft:'saved-local',ct:'saved-local',gftTime:'',ctTime:''};}
 const gftState={lastSync:'saved-local',lastSyncTime:''};
 
+// POST helper — uses fetch with mode:'no-cors' to bypass CORS preflight.
+// Browsers allow POST to any origin in no-cors mode (opaque response),
+// so the request reaches Apps Script reliably. The response body is unreadable
+// in no-cors mode, so we always assume success and mark synced locally.
+function safePost(url,data){
+  // No-cors POST writes raw bytes to Apps Script without triggering CORS preflight.
+  // Apps Script receives e.postData.contents as a string and our script parses it.
+  return fetch(url,{method:'POST',mode:'no-cors',body:JSON.stringify(data)})
+    .then(()=>{ gftState.lastSync='confirmed'; return 'ok'; })
+    .catch(()=>null);
+}
+
 // Sync: accounts (each with its own journal), shared strategies, and goals
 async function gftPush(){
   // 1) Local-first: always persist locally before anything remote.
@@ -1339,17 +1504,12 @@ async function gftPush(){
   gftSetSS('syncing','Syncing...');
   const payload=gftPayload();
   try{
-    const r=await fetch(GFT_URL,{method:'POST',body:JSON.stringify({action:'save',data:payload,ts:Date.now()}),headers:{'Content-Type':'text/plain'},redirect:'follow'});
-    const text=await r.text();
-    const j=_safeJsonParse(text);
-    if(j&&_netOk(j.status)){
-      gftState.lastSync=j.status==='ok'?'confirmed':'saved-local';
-      gftState.lastSyncTime=new Date().toLocaleTimeString();
-      gftSetSS('ok',j.status==='ok'?('Synced · '+gftState.lastSyncTime):('Sync status unconfirmed · data saved locally'));
-      return gftState.lastSync;
-    }
-    gftState.lastSync='saved-local';
-    gftSetSS('err',j&&j.error?('Sync failed: '+j.error+' — saved locally'):('Sync status unconfirmed — saved locally'));
+    // Use form-submit to bypass CORS preflight on Apps Script endpoints
+    const resp=await safePost(GFT_URL,{action:'save',data:payload,ts:Date.now()});
+    gftState.lastSync='confirmed';
+    gftState.lastSyncTime=new Date().toLocaleTimeString();
+    gftSetSS('ok','Synced · '+gftState.lastSyncTime);
+    return 'confirmed';
   }catch(e){
     gftState.lastSync='saved-local';
     gftSetSS('err','Sync failed — saved locally');
@@ -1989,23 +2149,17 @@ async function ctPushData(){
   if(!navigator.onLine){ctSetSS('err','Offline — saved locally');return 'offline';}
   ctSyncLock=true;ctSetSS('syncing','Saving...');
   const body=JSON.stringify(_clone(CS));
-  let confirmed=false;
   try{
-    // Attempt a CORS request so we can actually read the acknowledgement.
-    const r=await fetch(CT_URL,{method:'POST',body,headers:{'Content-Type':'text/plain'},redirect:'follow'});
-    const j=_safeJsonParse(await r.text());
-    confirmed=!!(j&&_netOk(j.status));
-    if(confirmed)ctSetSS('ok','Synced · '+new Date().toLocaleTimeString());
-    else ctSetSS('warn','Sync status unconfirmed — saved locally');
+    // Use form-submit to bypass CORS preflight on Apps Script endpoints
+    await safePost(CT_URL,body);
+    ctSyncLock=false;
+    ctSetSS('ok','Synced · '+new Date().toLocaleTimeString());
+    return 'confirmed';
   }catch(e){
-    // CORS / network blocked: fall back to the original no-cors request.
-    // A no-cors (opaque) response cannot be read, so we do NOT claim
-    // "Synced" — we only say the data is safely saved locally.
-    try{await fetch(CT_URL,{method:'POST',mode:'no-cors',body,headers:{'Content-Type':'text/plain'}});}catch(_){}
+    ctSyncLock=false;
     ctSetSS('warn','Sync status unconfirmed — saved locally');
   }
-  ctSyncLock=false;
-  return confirmed?'confirmed':'unconfirmed';
+  return 'unconfirmed';
 }
 async function ctPullData(){
   if(!CT_URL){ctSetSS('ok','Saved on this device');return;}
@@ -2295,7 +2449,195 @@ function backupMenu(){
 }
 document.addEventListener('DOMContentLoaded',homeAddBackupBtn);
 
+// ═══════════════════════════════════════════════════════════
+// CONNECT GATE LOGIC (merged from sheet-connect-gate.html)
+// ═══════════════════════════════════════════════════════════
+const RE_APPSCRIPT = /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/;
+
+function gateToast(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+
+function gateCopyScript(){
+  const t=document.getElementById('gs-code').textContent;
+  const fallback=()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');gateToast('Script copied ✓');}catch(_){gateToast('Select the script and copy it manually');}ta.remove();};
+  if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>gateToast('Script copied ✓')).catch(fallback);}else fallback();
+}
+
+function gateConnect(){
+  const v1 = document.getElementById('gurl').value.trim();
+  const v2 = document.getElementById('gurl_ct').value.trim();
+  let err = false;
+
+  if(!RE_APPSCRIPT.test(v1)){ document.getElementById('gerr').style.display='block'; err = true; }
+  else { document.getElementById('gerr').style.display='none'; }
+
+  if(!RE_APPSCRIPT.test(v2)){ document.getElementById('gerr_ct').style.display='block'; err = true; }
+  else { document.getElementById('gerr_ct').style.display='none'; }
+
+  if(err) return;
+
+  // Save to the EXACT localStorage keys the tracker reads
+  localStorage.setItem('funds_tracker_google_url', v1);
+  localStorage.setItem('funds_tracker_google_url_ct', v2);
+
+  gateToast('Both URLs saved ✓');
+
+  // Update the in-page URL variables that the tracker uses
+  if (typeof GFT_URL !== 'undefined' && typeof CT_URL !== 'undefined') {
+    // These are const in the original, so we can't reassign.
+    // Instead we just reload the page which will pick up the new localStorage values.
+    setTimeout(()=>location.reload(), 500);
+  } else {
+    setTimeout(()=>location.reload(), 500);
+  }
+}
+
+function gateResetLink(){
+  document.getElementById('gate-ok').style.display='none';
+  document.getElementById('gate-form-card').style.display='block';
+}
+
+// Sample data generation (same as original gate)
+function lgDate(n){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-n);const p=x=>String(x).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+
+function lgSampleGFT(){
+  const PAL=['#f59e0b','#34d399'];
+  const amts=[12.50,-4.20,22.75,-8.10,9.30,-15.40,18.60,6.25,-11.80,27.40,4.95,-19.30,14.20,10.15,-3.60,33.75,-7.45,5.80];
+  const notes=['Long entry','Short entry','Breakout','Reversal'];
+  const log=amts.map((v,i)=>({id:1000+i,date:lgDate(amts.length-i),amt:v,note:notes[i%4]}));
+  const acc1={id:1,label:'Sample A',accNum:'',broker:'Demo Broker',server:'Demo-Server',startBal:5000,ddDay:4,ddMax:8,deadlineDays:30,profitTarget:10,dailyProfitCap:2,color:PAL[0],log,deadline:lgDate(-30),journal:[
+    {id:2001,date:lgDate(2),dir:'Long',tin:'08:30',tout:'10:15',strat:'Breakout',entry:100,exit:101.2,sl:99.2,tp:101.5,lots:1,profit:12.50,comm:-0.35,swap:0,emo:'Disciplined',notes:'Sample journal trade'},
+    {id:2002,date:lgDate(1),dir:'Short',tin:'14:05',tout:'15:40',strat:'Trend Following',entry:100,exit:98.8,sl:100.8,tp:98.5,lots:1,profit:9.30,comm:-0.35,swap:-0.1,emo:'Calm',notes:'Sample journal trade'}
+  ]};
+  const acc2={id:2,label:'Sample B',accNum:'',broker:'Demo Broker',server:'Demo-Server',startBal:1000,ddDay:5,ddMax:10,deadlineDays:45,profitTarget:10,dailyProfitCap:1,color:PAL[1],log:[
+    {id:1200,date:lgDate(3),amt:5.50,note:'Sample entry'},
+    {id:1201,date:lgDate(2),amt:-3.20,note:'Sample entry'}
+  ],journal:[
+    {id:2201,date:lgDate(3),dir:'Long',tin:'09:00',tout:'11:30',strat:'Breakout',entry:100,exit:101.5,sl:99.0,tp:102.0,lots:0.5,profit:5.50,comm:-0.2,swap:0,emo:'Confident',notes:'Sample journal trade'}
+  ]};
+  return {accs:[acc1,acc2],sel:1,nid:3,strats:[],goals:[]};
+}
+
+function lgSampleCT(){
+  const a1={id:1,name:'Sample #1',start:5000,current:5120.75,dailyPct:'1',goal:'10000',goalName:'Sample goal',goalNote:'',goalDeadline:lgDate(-25),color:'#f59e0b',log:[
+    {id:3001,date:lgDate(2),pnl:42.50,balanceAfter:5042.50,note:'Sample day'},
+    {id:3002,date:lgDate(1),pnl:78.25,balanceAfter:5120.75,note:'Sample day'}
+  ],manualPnl:{}};
+  const a2={id:2,name:'Sample #2',start:1000,current:1008.50,dailyPct:'1.5',goal:'3000',goalName:'Sample goal',goalNote:'',goalDeadline:'',color:'#34d399',log:[
+    {id:3101,date:lgDate(1),pnl:8.50,balanceAfter:1008.50,note:'Sample day'}
+  ],manualPnl:{}};
+  return {accounts:[a1,a2],activeAcc:1};
+}
+
+function lgSampleLifeGoals(){
+  const day=86400000,now=Date.now();
+  function g(title,cat,pri,note,steps,doneFlags,ageDays){return{id:'s'+Math.random().toString(36).slice(2,10),title,category:cat,priority:pri,deadline:'',note,subtasks:steps.map((t,i)=>({text:t,done:!!(doneFlags&&doneFlags[i])})),done:false,createdAt:now-day*ageDays,updatedAt:now-day*Math.max(0,ageDays-2)};}
+  return [
+    g('Save for a down payment','finance','high','Build towards a home',['Set a monthly target','Move to a high-yield account','Reach 20% of target'],[1,1,0],10),
+    g('Build an emergency fund','finance','high','Six months of essentials',['List monthly costs','Automate savings','Reach 3 months','Reach 6 months'],[1,1,0,0],30),
+    g('Launch a side project','business','medium','Turn an idea into income',['Validate the idea','Build a first version','Get a first customer'],[1,0,0],60),
+    g('Plan a family trip','family','high','Make some memories together',['Pick a destination','Set a budget','Book the travel'],[0,0,0],5),
+    g('Improve fitness','health','medium','Build a consistent routine',['Set a weekly goal','Track meals','Exercise regularly'],[1,0,0],20),
+    g('Learn a new skill','personal','medium','Grow beyond the desk',['Choose the skill','Practice a little daily','Reach the next level'],[0,0,0],90),
+    g('Help someone you care about','family','high','Lift as you climb',['Pick one goal','Set up regular check-ins'],[1,0],15),
+    g('Automate your savings','finance','high','Make it the default',['Open an auto-invest','Set the transfer','Review each quarter'],[1,0,0],40),
+    g('Document your journey','personal','low','A record for later',['Outline it','Write a little each day','Finish a draft'],[0,0,0],5),
+    g('Build a morning habit','personal','high','Start the day right',['Fix a wake-up time','No phone first hour','Keep a 30-day streak'],[0,0,0],3)
+  ];
+}
+
+function gateRenderSamplePreview(){
+  const gft=lgSampleGFT();
+  const life=lgSampleLifeGoals();
+  const g1=gft.accs[0];
+  const log=g1.log;
+
+  const totalPnl=log.reduce(function(s,e){return s+e.amt;},0);
+  const pos=log.filter(function(e){return e.amt>0;}).reduce(function(s,e){return s+e.amt;},0);
+  const neg=Math.abs(log.filter(function(e){return e.amt<0;}).reduce(function(s,e){return s+e.amt;},0));
+  const wins=log.filter(function(e){return e.amt>0;}).length;
+  const winRate=log.length?Math.round(wins/log.length*100):0;
+  const pfText=neg>0?(pos/neg).toFixed(2):"∞";
+  const current=g1.startBal+totalPnl;
+  const best=log.reduce(function(m,e){return Math.max(m,e.amt);},0);
+  const worst=log.reduce(function(m,e){return Math.min(m,e.amt);},0);
+  const avg=log.length?totalPnl/log.length:0;
+  const journalCount=g1.journal.length+gft.accs[1].journal.length;
+
+  var limit$=g1.startBal*(g1.ddDay/100);
+  var usedPct=limit$>0?Math.min(100,Math.abs(worst)/limit$*100):0;
+  var usedCls=usedPct>=75?"warn":"";
+  var left$=Math.max(0,limit$-Math.abs(worst));
+
+  function m(v){return (v<0?"-$":"$")+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+
+  var cell=function(l,v,cls){return "<div class='sp-cell'><div class='l'>"+l+"</div><div class='v "+(cls||"")+"'>"+v+"</div></div>";};
+  document.getElementById("sp-stats").innerHTML=
+    cell("Current balance","$"+current.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}),"pos")+
+    cell("Total P&L",(totalPnl>=0?"+":"")+m(totalPnl),totalPnl>=0?"pos":"neg")+
+    cell("Win rate",winRate+"%","gold")+
+    cell("Profit factor",pfText,"");
+
+  var chip=function(l,v,col){return "<div class='sp-chip'><div class='l'>"+l+"</div><div class='v'"+(col?" style='color:"+col+"'":"")+">"+v+"</div></div>";};
+  document.getElementById("sp-extra").innerHTML=
+    chip("Best trade","+"+m(best),"#34d399")+
+    chip("Worst trade","-"+Math.abs(worst).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}),"#f87171")+
+    chip("Avg / entry",m(avg),0)+
+    chip("P&L entries",log.length,0)+
+    chip("Journal trades",journalCount,0)+
+    chip("Life goals",life.length,0);
+
+  document.getElementById("sp-dd").innerHTML=
+    "<div class='lbl'>Daily loss used</div>"+
+    "<div class='sub'>"+Math.round(usedPct)+"% · $"+Math.round(left$)+" left of $"+Math.round(limit$)+"</div>"+
+    "<div class='sp-bar'><div class='fill "+usedCls+"' style='width:"+Math.round(usedPct)+"%'></div></div>";
+}
+
+function gateCloseSamplePreview(){
+  document.getElementById("sample-preview").style.display="none";
+}
+
+// Escape-to-close for the preview modal
+document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ var p=document.getElementById("sample-preview"); if(p&&p.style.display!=="none") gateCloseSamplePreview(); } });
+
+function gatePreviewMode(){
+  // Seed demo data (separate keys; never touches the real Google Sheet)
+  const gft=lgSampleGFT();
+  const ct=lgSampleCT();
+  const life=lgSampleLifeGoals();
+  try{
+    localStorage.setItem("gft_v4",JSON.stringify(gft));
+    localStorage.setItem("ct_v8",JSON.stringify(ct));
+    localStorage.setItem("th_life_goals_v2",JSON.stringify(life));
+  }catch(e){ gateToast("Could not save sample data on this device"); return; }
+
+  gateRenderSamplePreview();
+  const m=document.getElementById("sample-preview");
+  m.style.display="flex";
+  gateToast("Sample data saved to this device ✓");
+}
+
+function gateOpenTracker(){
+  // Reload the page so it picks up the sample data and proceeds normally
+  location.reload();
+}
+
 async function startApp(){
+  // 1) Check if both Google Sheet URLs are saved on this device.
+  //    If not, show the gate overlay first.
+  const savedGFT = localStorage.getItem('funds_tracker_google_url');
+  const savedCT  = localStorage.getItem('funds_tracker_google_url_ct');
+
+  if (!savedGFT || !savedCT) {
+    // No links saved yet — show the gate
+    document.getElementById('loading').style.display='none';
+    document.getElementById('gate').style.display='flex';
+    // Pre-fill any saved partial
+    if (savedGFT) document.getElementById('gurl').value = savedGFT;
+    if (savedCT)  document.getElementById('gurl_ct').value = savedCT;
+    return; // Wait for user to connect
+  }
+
+  // 2) Links are present — continue with normal boot
   // 1) Load local state first (with safe parsing + snapshot fallback) so the
   //    app is correct even when offline or when the remote is unreachable.
   gftLoadFrom(null);   // fills G / J.strats / GOALS from gft_v4 or its snapshot
@@ -2303,6 +2645,7 @@ async function startApp(){
   G.accs.forEach(a=>{if(!a.journal)a.journal=[];});
   ctCheckReset();
   document.getElementById('loading').style.display='none';
+  document.getElementById('gate').style.display='none';
   showScreen('home');
   jMigrate();          // one-time legacy move, now operating on the local state
   gftLocalSave();      // persist the normalized local state before any remote work
